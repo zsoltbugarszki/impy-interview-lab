@@ -2335,7 +2335,7 @@ screens.done={
  html:function(){var T=stTotals('hw'),L=cpLetter(T.cp/T.cm*100),F=FIG[L];window.__res={letter:L,total:Math.round(T.cp)};
   return '<div class="card finalh"><h2>'+esc(S.nick)+': your three How Might We</h2><p class="mut">For '+esc(P().name)+'. These are the three columns of your Creative Matrix.</p>'+
    [0,1,2].map(function(i){return '<div class="fh"><b>'+(i+1)+'</b><div>'+esc(hmwText(i))+'</div></div>'}).join('')+
-   '<div class="small-actions"><button class="btn" id="cph" type="button">Copy all three</button></div><div class="msg" id="cmsg"></div></div>'+
+   '<div class="small-actions"><a class="btn" id="tomx" href="matrix.html" style="text-decoration:none">Open our Creative Matrix wall</a><button class="btn sec" id="cph" type="button">Copy all three</button></div><div class="msg" id="cmsg"></div></div>'+
   '<div class="card award"><div class="fig"><img class="toy" src="'+cpImg(L)+'" alt="Your team figure: '+F.n+'"></div><div class="figname">'+F.n+'</div><div class="figt">'+F.t+'</div></div>'+
   '<div class="card"><h3 style="margin-top:0">Your stations</h3>'+ST_ORDER.map(function(k){return '<div class="row2"><span>'+esc(ST_NAME[k])+'</span><b>'+cpNum(stPts(k))+' / '+ST_MAX[k]+'</b></div>'}).join('')+'<div class="row2 tot"><span>Total</span><b>'+cpNum(T.cp)+' / '+T.cm+'</b></div><p class="mut">The points are for fun. What counts is whether your three questions open up ideas.</p></div>'+
   talkc('Before the Creative Matrix',2,'Read all three out loud one last time. Is each one about a different person or moment? Then leave this screen open on the table.')+
