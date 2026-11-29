@@ -2341,7 +2341,7 @@ screens.done={
   talkc('Before the Creative Matrix',2,'Read all three out loud one last time. Is each one about a different person or moment? Then leave this screen open on the table.')+
   '<div class="card"><p id="sendmsg" class="mut">Sending your results...</p><button class="btn sec" id="retry" style="display:none" type="button">Try sending again</button></div>'+
   '<div class="foot"><button id="again">Start over</button></div>'},
- mount:function(){var res=window.__res;celebrate(res);
+ mount:function(){var res=window.__res;exportImpy();celebrate(res);
   function send(){var p=hmwPayload(),m=$('#sendmsg'),sig=JSON.stringify(p.hmw);
    if(DEV&&!/^test/i.test(S.cls||'')){m.textContent='Dev mode: results not sent. Use class code TEST to test sending.';return}
    if(!C.SUBMIT_URL){m.textContent='Demo mode: results are kept on this device only.';return}
@@ -2361,6 +2361,13 @@ function fillSt(mode){S.partner=S.partner||'eb';S.nick=S.nick||'Dev team';S.cls=
  S.ang=[{who:'a senior who lives alone and walks past the centre every day',ins:'She thinks the centre is for people who are older and weaker than her.'},{who:'a caregiver who works full time',ins:'He has no time to find out what the centre offers his mother.'},{who:'a polytechnic student who has never been inside one',ins:'She did not know young people are allowed to volunteer there.'}];
  S.hm=S.ang.map(function(a,i){return mode==='low'?{who:'seniors',goal:'use an app',out:'they are happy'}:{who:a.who,goal:['feel the centre is a place for people like her','see in one glance what the centre could do for his mother','find a role that fits her week'][i],out:mode==='best'?['the first visit feels like her own choice','he can suggest it without adding to his own load','she comes back because she is needed'][i]:'it helps',touched:true}});
  S.size=5;S.votes=mode==='best'?[5,4,5]:mode==='mid'?[3,2,4]:[1,0,2];save()}
+/* hand the dressed team Impy over to the Creative Matrix (same browser) */
+function exportImpy(){try{avReady.then(function(){try{
+  var src=document.createElement('canvas');AV.draw(src,avCfg());if(!src.width)return;
+  function shot(sx,sy,sw,sh,h,q){var c=document.createElement('canvas');c.height=h;c.width=Math.round(h*sw/sh);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/webp',q)}
+  var big=shot(0,0,src.width,src.height,340,.85),small=shot(92,96,350,350,64,.6);
+  if(small.length>9000)small=shot(92,96,350,350,48,.5);
+  localStorage.setItem('impy_mx_avatar',JSON.stringify({big:big,small:small,team:S.nick}))}catch(e){}})}catch(e){}}
 window.__impy={step:function(){return S.step},hs:function(){return hsList()},dg:DG,payload:function(){return hmwPayload()}};
 
 /* ---------- engine ---------- */
