@@ -1475,8 +1475,8 @@ function avBuilder(host){
   avReady.then(function(){AV.draw(cv,cfg);build()});
 }
 
-var STEPS=['welcome','hs','dg','ha','hw','hv','done'];
-var PROG=[['Welcome',['welcome'],'#6b7694',0],['The hidden solution',['hs'],'#f59e0b',1],['What is wrong with it?',['dg'],'#8b5cf6',2],['Three angles',['ha'],'#3b82f6',3],['Write three How Might We',['hw'],'#ef476f',4],['Team vote',['hv'],'#22a06b',5],['Result',['done'],'#6b7694',0]];
+var STEPS=['welcome','hs','dg','ha','hw','done'];
+var PROG=[['Welcome',['welcome'],'#6b7694',0],['The hidden solution',['hs'],'#f59e0b',1],['What is wrong with it?',['dg'],'#8b5cf6',2],['Three angles',['ha'],'#3b82f6',3],['Write three How Might We',['hw'],'#ef476f',4],['Result',['done'],'#6b7694',0]];
 
 var COACH_K=['base','think','happy','clap','cheer','yawn'],COACH_IMG={},COACH_CACHE={};
 COACH_K.forEach(function(k){[k,k+'_ns',k+'_ls',k+'_lsns'].forEach(function(n){var im=new Image();im.onload=function(){COACH_IMG[n]=im;refreshCoachImgs()};im.src=AS('assets/coach/'+n+'.png')})});
@@ -2135,14 +2135,14 @@ var DG=[
 ];
 var DGN={B:'Too broad',N:'Too narrow',S:'Solution inside',O:'No "so that"',G:'Good to go'};
 var HSOL=/\b(apps?|websites?|campaigns?|posters?|brochures?|collaterals?|videos?|reels?|tiktok|instagram|workshops?|platforms?|flyers?|booklets?|roadshows?|booths?|chatbots?|infographics?|podcasts?|webinars?|toolkits?|hashtags?|newsletters?)\b/i;
-var HGEN=/^(the\s+)?(people|everyone|everybody|anyone|seniors?|elderly|youths?|young people|students?|caregivers?|employers?|corporates?|companies|community|the community|the public|society|users?|pwds?|persons? with disabilities)$/i;
+var HGEN=/^(the\s+)?(young\s+|old\s+|older\s+|local\s+)?(people|persons?|adults?|residents?|singaporeans?|customers?|staff|workers?|employees?|managers?|everyone|everybody|anyone|seniors?|elderly|youths?|young people|students?|caregivers?|employers?|corporates?|companies|community|the community|the public|society|users?|pwds?|persons? with disabilities)$/i;
 
-ST_MAX={hs:15,dg:25,hw:30,hv:30};
-ST_ORDER=['hs','dg','hw','hv'];
+ST_MAX={hs:20,dg:40,hw:40};
+ST_ORDER=['hs','dg','hw'];
 ST_NAME={hs:'The hidden solution',dg:'What is wrong with it?',hw:'Three How Might We',hv:'Team vote'};
 ST_TALK={hs:'Your partner asked for a product. What is the real change they want? Say it in one sentence, without naming the product.',
  dg:'Which of these mistakes would your team be most likely to make? Why?',
- hw:'Read each one out loud. Does anyone hear a hidden solution? Does it sound like something you want to solve?',
+ hw:'Read each one out loud. Does anyone hear a hidden solution? Could everyone at the table come up with a few ideas for it? If not, go back and fix it.',
  hv:'Look at the one with the fewest hands. Is it too narrow, too broad, or just boring? Fix it together before the Creative Matrix.'};
 function P(){return PARTNERS[S.partner]||PARTNERS.eb}
 function W3(t){return (t||'').trim().split(/\s+/).filter(Boolean).length}
@@ -2152,12 +2152,12 @@ function cardPts(store,list,max){var n=0;list.forEach(function(c){if(firstOk(sto
 function hsList(){return P().segs.map(function(s,i){return {id:'s'+i,t:s.t,k:s.k,why:s.why}})}
 function hmwText(i){var h=S.hm[i];return 'How might we help '+(h.who||'...').trim()+' to '+(h.goal||'...').trim()+', so that '+(h.out||'...').trim()+'?'}
 function hmwChecks(i){var h=S.hm[i],who=(h.who||'').trim();
- return {who:W3(who)>=3&&!HGEN.test(who),goal:W3(h.goal)>=3,out:W3(h.out)>=3,sol:!HSOL.test((h.goal||'')+' '+(h.out||''))}}
+ return {who:who.length>0&&!HGEN.test(who.replace(/^(a|an|the|some|all|many|most)\s+/i,'')),goal:W3(h.goal)>=3,out:W3(h.out)>=3,sol:!HSOL.test((h.goal||'')+' '+(h.out||''))}}
 function hmwPts(i){var c=hmwChecks(i);return (c.who?3:0)+(c.goal?2:0)+(c.out?2:0)+(c.sol?3:0)}
 function stRaw(k){
- if(k==='hs')return cardPts(S.hs,hsList(),15);
- if(k==='dg')return cardPts(S.dg,DG,25);
- if(k==='hw')return hmwPts(0)+hmwPts(1)+hmwPts(2);
+ if(k==='hs')return cardPts(S.hs,hsList(),20);
+ if(k==='dg')return cardPts(S.dg,DG,40);
+ if(k==='hw')return (hmwPts(0)+hmwPts(1)+hmwPts(2))*40/30;
  if(k==='hv'){var n=Math.max(1,S.size||1),p=0;[0,1,2].forEach(function(i){p+=10*Math.min(n,S.votes[i]||0)/n});return p}
  return 0}
 function stPts(k){return stRaw(k)}
@@ -2172,7 +2172,7 @@ function stItems(k){
    if(!c.goal)bad.push('The goal is very short. What should this person be able to do?');
    if(!c.out)bad.push('The "so that" is very short. Why does it matter?');
    if(!c.sol)bad.push('I can see a product word (like app, campaign, poster or video). Take the solution out.');
-   return {label:'How Might We '+(i+1),band:bad.length===0?'top':bad.length===1?'mid':'low',text:hmwText(i),fb:bad.length?bad.join(' '):'The structure is right. Whether it is a good question, only your team can judge. That is the next station.',best:''}});
+   return {label:'How Might We '+(i+1),band:bad.length===0?'top':bad.length===1?'mid':'low',text:hmwText(i),fb:bad.length?bad.join(' '):'The structure is right. Whether it is a good question, only your team can judge. Read it out loud.',best:''}});
  if(k==='hv')return [0,1,2].map(function(i){var n=Math.max(1,S.size||1),v=Math.min(n,S.votes[i]||0),r=v/n;
    return {label:v+' of '+n+' hands',band:r>=.7?'top':r>=.4?'mid':'low',text:hmwText(i),fb:r>=.7?'Your team can run with this one.':r>=.4?'Half the team is not sure. Ask them what is missing.':'Most of the team has no ideas for this yet. Rewrite it before the Creative Matrix.',best:''}});
  return []}
@@ -2285,8 +2285,8 @@ function hwRender(i){var c=hmwChecks(i),el=document.getElementById('hwc'+i),h=S.
  var any=(h.goal||'').trim()||(h.out||'').trim();
  el.innerHTML='<div class="hwprev">'+esc(hmwText(i))+'</div>'+(any?'<div class="hwch">'+[['who','Specific person'],['goal','Clear goal'],['out','Outcome that matters'],['sol','No solution inside']].map(function(x){return '<span class="'+(c[x[0]]?'ok':'no')+'">'+(c[x[0]]?'&#10003; ':'&#9675; ')+x[1]+'</span>'}).join('')+'</div>':'')}
 screens.hw={
- nextLabel:'Check our answer',
- html:function(){return talkc('One writes, everyone edits',12,'Pass the device around: a different person types each one. Before you move on, someone reads it out loud and the team asks: could we come up with many different ideas for this?')+
+ nextLabel:'See our result',
+ html:function(){return talkc('One writes, everyone edits',15,'Pass the device around: a different person types each one. Before you move on, someone reads it out loud and the team asks: could we come up with many different ideas for this?')+
   '<div class="card"><h2>Write your three How Might We</h2><p>One for each angle. Keep the <b>person</b> and the <b>outcome</b>. Leave the <b>solution</b> out, so the Creative Matrix has room to work.</p></div>'+
   [0,1,2].map(function(i){var a=S.ang[i],h=S.hm[i];return '<div class="card hwc"><h3 style="margin-top:0">How Might We '+(i+1)+'</h3><div class="hwins"><b>What you learned:</b> '+esc(a.ins)+'</div>'+
    '<label for="hwho'+i+'">How might we help...</label><input id="hwho'+i+'" data-i="'+i+'" data-f="who" maxlength="140" autocomplete="off" value="'+esc(h.who)+'" placeholder="a specific person">'+
@@ -2298,7 +2298,7 @@ screens.hw={
  coach:function(){var done=[0,1,2].filter(function(i){var h=S.hm[i];return (h.who||'').trim()&&(h.goal||'').trim()&&(h.out||'').trim()}).length;
   var sol=[0,1,2].filter(function(i){return !hmwChecks(i).sol})[0];
   if(sol!==undefined)return ['eyebrow','Number '+(sol+1)+' has a product word in it. What is the need behind that product?'];
-  if(done<3)return ['idle',done+' of 3 written. Read each one out loud before you go on.'];return ['happy','Three questions on the table. Let us see what the team thinks.']},
+  if(done<3)return ['idle',done+' of 3 written. Read each one out loud before you go on.'];return ['happy','Three questions on the table. Read them out loud once more, then check.']},
  check:function(){for(var i=0;i<3;i++){var h=S.hm[i];if(!(h.who||'').trim())return {msg:'Number '+(i+1)+': who is it for?',target:'#hwho'+i};if(!(h.goal||'').trim())return {msg:'Number '+(i+1)+': finish the "to..." part.',target:'#hgoal'+i};if(!(h.out||'').trim())return {msg:'Number '+(i+1)+': finish the "so that..." part.',target:'#hout'+i}}return null},
  onNext:stNext
 };
@@ -2322,23 +2322,23 @@ screens.hv={
 };
 
 /* ----- result ----- */
-function hmwPayload(){var T=stTotals('hv'),L=cpLetter(T.cp/T.cm*100),p=P();
- var pts=[stPts('hs'),stPts('dg'),stPts('hw'),stPts('hv'),0,0].map(function(x){return Math.round(x*10)/10});
+function hmwPayload(){var T=stTotals('hw'),L=cpLetter(T.cp/T.cm*100),p=P();
+ var pts=[stPts('hs'),stPts('dg'),stPts('hw'),0,0,0].map(function(x){return Math.round(x*10)/10});
  return {version:4,mode:'hmw',submittedAt:new Date().toISOString(),class:S.cls,nick:S.nick,role:'HMW lab: '+p.name,avatar:S.av||null,
-  interviewRep:'team of '+S.size,hints:{asked:[],revised:[]},questions:[],rtb:[],
-  observations:[0,1,2].map(function(i){return {method:hmwText(i)+' ['+(S.votes[i]||0)+' of '+S.size+' hands]',see:'',rep:'',why:''}}),
-  partner:S.partner,angles:S.ang,hmw:[0,1,2].map(function(i){return {text:hmwText(i),who:S.hm[i].who,goal:S.hm[i].goal,out:S.hm[i].out,checks:hmwChecks(i),hands:S.votes[i]}}),
+  interviewRep:p.name,hints:{asked:[],revised:[]},questions:[],rtb:[],
+  observations:[0,1,2].map(function(i){return {method:hmwText(i),see:'',rep:'',why:''}}),
+  partner:S.partner,angles:S.ang,hmw:[0,1,2].map(function(i){return {text:hmwText(i),who:S.hm[i].who,goal:S.hm[i].goal,out:S.hm[i].out,checks:hmwChecks(i)}}),
   sorting:{brief:S.hs,practice:S.dg},
   result:{total:Math.round(T.cp),letter:L,pts:pts},minutes:Math.round((Date.now()-S.t0)/60000)}}
 screens.done={
  nextLabel:null,noBack:false,
- html:function(){var T=stTotals('hv'),L=cpLetter(T.cp/T.cm*100),F=FIG[L];window.__res={letter:L,total:Math.round(T.cp)};
+ html:function(){var T=stTotals('hw'),L=cpLetter(T.cp/T.cm*100),F=FIG[L];window.__res={letter:L,total:Math.round(T.cp)};
   return '<div class="card finalh"><h2>'+esc(S.nick)+': your three How Might We</h2><p class="mut">For '+esc(P().name)+'. These are the three columns of your Creative Matrix.</p>'+
-   [0,1,2].map(function(i){return '<div class="fh"><b>'+(i+1)+'</b><div>'+esc(hmwText(i))+'<small>'+(S.votes[i]||0)+' of '+S.size+' hands</small></div></div>'}).join('')+
+   [0,1,2].map(function(i){return '<div class="fh"><b>'+(i+1)+'</b><div>'+esc(hmwText(i))+'</div></div>'}).join('')+
    '<div class="small-actions"><button class="btn" id="cph" type="button">Copy all three</button></div><div class="msg" id="cmsg"></div></div>'+
   '<div class="card award"><div class="fig"><img class="toy" src="'+cpImg(L)+'" alt="Your team figure: '+F.n+'"></div><div class="figname">'+F.n+'</div><div class="figt">'+F.t+'</div></div>'+
   '<div class="card"><h3 style="margin-top:0">Your stations</h3>'+ST_ORDER.map(function(k){return '<div class="row2"><span>'+esc(ST_NAME[k])+'</span><b>'+cpNum(stPts(k))+' / '+ST_MAX[k]+'</b></div>'}).join('')+'<div class="row2 tot"><span>Total</span><b>'+cpNum(T.cp)+' / '+T.cm+'</b></div><p class="mut">The points are for fun. What counts is whether your three questions open up ideas.</p></div>'+
-  talkc('Before the Creative Matrix',2,'Look at the one with the fewest hands. Keep it, fix it, or swap it? Decide now, then leave this screen open on the table.')+
+  talkc('Before the Creative Matrix',2,'Read all three out loud one last time. Is each one about a different person or moment? Then leave this screen open on the table.')+
   '<div class="card"><p id="sendmsg" class="mut">Sending your results...</p><button class="btn sec" id="retry" style="display:none" type="button">Try sending again</button></div>'+
   '<div class="foot"><button id="again">Start over</button></div>'},
  mount:function(){var res=window.__res;celebrate(res);
