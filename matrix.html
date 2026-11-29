@@ -69,6 +69,7 @@ input:focus,textarea:focus{outline:none;border-color:#0b47b8}
 .inp.off{opacity:.5}.flash{font:600 15px 'Fredoka',system-ui;color:#22a06b}
 .stk.vote{cursor:pointer;font-size:15px;padding:10px 10px 10px 40px;position:relative}.stk.vote .star{position:absolute;left:10px;top:7px;font-size:22px;color:#b45309}.stk.vote.on{outline:3px solid #f59e0b}.stk.vote:disabled{cursor:default}.stk.vote:disabled:not(.on){opacity:.55}
 @media(max-width:1000px){.cols{grid-template-columns:1fr}.rb{grid-template-columns:1fr}.mx{grid-template-columns:110px repeat(3,1fr)}}
+.w3{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid #f3e3c2}.w3:first-of-type{border-top:0}.w3>b{flex:0 0 38px;height:38px;border-radius:50%;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Fredoka',system-ui}.w3 h2{font-size:23px;line-height:1.2;margin:2px 0}.tieh{font-size:18px;margin:12px 0 8px}
 </style></head><body><div id="app"></div>
 <script>
 //---------------------------------------------------------------------
@@ -2390,8 +2391,8 @@ var ROWS=[
  {n:'People & Partnerships',h:'ambassadors, employers, local groups, unlikely allies'},
  {n:'Stories & Press',h:'personal stories, news, radio, podcasts'},
  {n:'Wild Card',h:'anything that fits nowhere else. The stranger, the better.'}];
-var NC=3,NR=ROWS.length,CELLS=NC*NR,STARS=3;
-var RN=['Join','Fill the wall','No empty cell','Yes, and...','Vote','Our winner'];
+var NC=3,NR=ROWS.length,CELLS=NC*NR,STARS=3,NWIN=3;
+var RN=['Join','Fill the wall','No empty cell','Yes, and...','Vote','Our top three'];
 var RC=['#6b7694','#ef476f','#8b5cf6','#0ea5e9','#22a06b','#f59e0b'];
 var PAL=['#ffe08a','#ffc2d1','#bfe3ff','#c9f2c7','#e2d4ff','#ffd3a8','#b8f0e6','#f6c6f0'];
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -2406,7 +2407,7 @@ function lsSet(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 var me=lsGet();                      // {code,name,team,partner,hmws,sent:[events]}
 me.sent=me.sent||[];
 var st,seen,pending={},online=true,lastOk=0;
-function reset(){st={team:'',partner:'',hmws:['','',''],ideas:{},order:[],votes:{},joins:{},round:0,win:'',since:0};seen={}}
+function reset(){st={team:'',partner:'',hmws:['','',''],ideas:{},order:[],votes:{},joins:{},round:0,wins:[],since:0};seen={}}
 reset();
 function apply(r,fromServer){ // r=[type,author,col,row,text,id,ref]
  var id=r[5];if(fromServer&&id)delete pending[id];
@@ -2417,7 +2418,7 @@ function apply(r,fromServer){ // r=[type,author,col,row,text,id,ref]
  else if(t==='idea'||t==='build'){if(!txt)return;st.ideas[id]={id:id,a:a,c:Math.max(0,Math.min(NC-1,+r[2]||0)),r:Math.max(0,Math.min(NR-1,+r[3]||0)),t:txt,ref:String(r[6]||''),b:t==='build'};st.order.push(id);if(a)st.joins[a]=1}
  else if(t==='vote'){st.votes[a+'|'+r[6]]=1}
  else if(t==='round'){st.round=Math.max(st.round,+txt||0)}
- else if(t==='win'){st.win=String(r[6]||'')}}
+ else if(t==='win'){var w=String(r[6]||'');if(w&&st.wins.indexOf(w)<0&&st.wins.length<NWIN)st.wins.push(w)}}
 function evRow(e){return [e.type,e.author||'',e.col||0,e.row||0,e.text||'',e.id,e.ref||'']}
 function post(e){return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(e)}).catch(function(){})}
 function send(e){e.kind='mx';e.code=me.code;e.id=e.id||uid();e.author=e.author||me.name||'';
@@ -2481,8 +2482,8 @@ function wallStart(){
 function impy(k,cls){return '<img class="impy '+(cls||'')+'" src="'+window.MX_ASSET.coach[k]+'" alt="">'}
 function say(){var r=st.round,n=ideas().length,cc=cellCount(),f=filled();
  if(r===0)return members().length?'I can see '+members().length+' of you. Everyone in? Then start!':'Scan the code with your phone camera. I will wait.';
- if(r===5)return 'One idea out of '+n+'. That is how it works: many in, one out.';
- if(r===4)return 'Read the wall out loud first. Then three stars each.';
+ if(r===5)return 'Three ideas out of '+n+'. That is how it works: many in, few out.';
+ if(r===4)return 'Three stars each. Trust your gut!';
  if(r===3)return 'Never "but". Always "yes, and". Make it bigger!';
  var rowTot=ROWS.map(function(_,i){return cc[i*NC]+cc[i*NC+1]+cc[i*NC+2]}),mn=Math.min.apply(null,rowTot),ri=rowTot.indexOf(mn);
  if(r===2)return f===CELLS?'Every cell has an idea. Shiok!':(CELLS-f)+' empty cells left. The odd crossings give the freshest ideas.';
@@ -2500,13 +2501,13 @@ function renderWall(){
   1:['Quantity first','Type ideas on your phone. Pick any cell. No judging and no discussing yet. Wild is welcome. One idea per note.'],
   2:['No empty cell','Impy now deals each of you a cell that is still empty or thin. The strange crossings give the freshest ideas.'],
   3:['Yes, and...','Your phone shows a teammate\'s idea. Make it bigger, bolder or more concrete. Never "but".'],
-  4:['Phones down, read the wall','Read the ideas out loud together for two minutes. Then everyone gives '+STARS+' stars on their phone.'],
-  5:['Say it in one breath','One person explains the winning idea to the class in one breath: who it is for, and what happens.']}[r];
+  4:['Three stars each','Everyone gives '+STARS+' stars on their phone to the ideas the team should take forward. Vote for the idea, not for the person who wrote it.'],
+  5:['Say it in one breath','For each of your three ideas, one person explains it in one breath: who it is for, and what happens.']}[r];
  var pct=Math.min(100,Math.round(g.have/g.need*100));
  $('#w_banner').innerHTML='<div class="rb" style="--rc:'+RC[r]+'"><div class="rn"><b>'+(r>0&&r<5?'Round '+r:r===0?'Start':'Result')+'</b><span>'+RN[r]+'</span></div>'+
   '<div class="talkc"><i>CLASS ACTIVITY</i><b>'+card[0]+'.</b> '+card[1]+'</div>'+
   (r>0&&r<5?'<div class="goal"><div class="gbar"><u style="width:'+pct+'%"></u></div><span><b>'+g.have+' / '+g.need+'</b> '+g.what+'</span></div>':'')+
-  (r<5?'<button class="btn next'+(ok?'':' locked')+'" id="w_next" type="button">'+(r===0?'Start round 1':r===4?'Show the winner':'Next round')+(ok?'':' &#128274;')+'</button>':'')+'</div>';
+  (r<5?'<button class="btn next'+(ok?'':' locked')+'" id="w_next" type="button">'+(r===0?'Start round 1':r===4?'Show our top three':'Next round')+(ok?'':' &#128274;')+'</button>':'')+'</div>';
  var cc=cellCount(),side='<aside class="side"><div class="bub">'+impy(r===5?'cheer':ideas().length>=25?'happy':'base')+'<p>'+esc(say())+'</p></div>'+
   '<div class="stat"><div><b>'+ideas().length+'</b>ideas</div><div><b>'+filled()+'/'+CELLS+'</b>cells</div><div><b>'+builds().length+'</b>builds</div></div>'+
   '<div class="fig"><img src="'+window.MX_ASSET.figs[L]+'" alt=""><span>Team figure<b>'+FIGN[L]+'</b></span></div>'+
@@ -2518,18 +2519,20 @@ function renderWall(){
  ROWS.forEach(function(R,ri){body+='<div class="rl"><b>'+R.n+'</b><small>'+R.h+'</small></div>';
   for(var c=0;c<NC;c++){var list=tops().filter(function(x){return x.r===ri&&x.c===c});
    body+='<div class="cell'+(cc[ri*NC+c]?'':' empty')+'" data-c="'+c+'" data-r="'+ri+'">'+list.map(function(x){var s=stars(x.id);
-    return '<div class="stk'+(pending[x.id]?' pend':'')+(st.win===x.id?' win':'')+'" style="background:'+col(x.a)+'">'+esc(x.t)+(s?'<em>'+'&#9733;'.repeat(Math.min(s,9))+'</em>':'')+buildsOf(x.id).map(function(b){return '<span class="bld">+ '+esc(b.t)+'</span>'}).join('')+'<small>'+esc(x.a)+'</small></div>'}).join('')+
+    return '<div class="stk'+(pending[x.id]?' pend':'')+(st.wins.indexOf(x.id)>-1?' win':'')+'" style="background:'+col(x.a)+'">'+esc(x.t)+(s?'<em>'+'&#9733;'.repeat(Math.min(s,9))+'</em>':'')+buildsOf(x.id).map(function(b){return '<span class="bld">+ '+esc(b.t)+'</span>'}).join('')+'<small>'+esc(x.a)+'</small></div>'}).join('')+
     (r>=1&&r<=3?'<button class="add" type="button" data-act="add" title="Type an idea here">+</button>':'')+'</div>'}});
  body+='</div>';
  $('#w_body').innerHTML='<div class="cols">'+'<div class="main">'+body+'</div>'+side+'</div>'}
 function wallResult(){var rk=ranked();if(!rk.length)return '<div class="res"><h2>No ideas yet</h2></div>';
- var top=rk[0].s,tied=rk.filter(function(k){return k.s===top});
- if(!st.win&&tied.length===1)send({type:'win',ref:tied[0].x.id});
- var W=st.ideas[st.win],h='<div class="res">';
- if(!W){h+='<h2>It is a tie with '+top+' star'+(top===1?'':'s')+'. Decide together, then tap your winner.</h2><div class="tie">'+tied.map(function(k){return '<button type="button" class="stk big" data-act="win" data-id="'+k.x.id+'" style="background:'+col(k.x.a)+'">'+esc(k.x.t)+'<small>'+ROWS[k.x.r].n+' &middot; HMW '+(k.x.c+1)+'</small></button>'}).join('')+'</div>'}
- else{h+='<div class="winner"><span>Our winning idea</span><h2>'+esc(W.t)+'</h2>'+buildsOf(W.id).map(function(b){return '<p class="bld">+ '+esc(b.t)+'</p>'}).join('')+'<small>'+ROWS[W.r].n+' &middot; for: '+esc(hm(W.c))+'</small></div>'+
-  '<ol class="top5">'+rk.slice(0,5).map(function(k){return '<li><b>'+k.s+' &#9733;</b> '+esc(k.x.t)+' <small>'+ROWS[k.x.r].n+'</small></li>'}).join('')+'</ol>'+
-  '<div class="acts"><button class="btn sec" type="button" data-act="copy">Copy all '+ideas().length+' ideas</button><button class="mini" type="button" data-act="new">Start a new wall</button><span id="w_msg" class="mut"></span></div>'}
+ var want=Math.min(NWIN,rk.length),cut=rk[want-1].s;
+ var sure=rk.filter(function(k){return k.s>cut}),tied=rk.filter(function(k){return k.s===cut});
+ var auto=sure.concat(sure.length+tied.length<=want?tied:[]);
+ auto.forEach(function(k){if(st.wins.indexOf(k.x.id)<0&&st.wins.length<want)send({type:'win',ref:k.x.id})});
+ var h='<div class="res">',left=want-st.wins.length;
+ if(st.wins.length)h+='<div class="winner"><span>Our top '+(want===1?'idea':want)+'</span>'+st.wins.map(function(id,i){var W=st.ideas[id];if(!W)return '';return '<div class="w3"><b>'+(i+1)+'</b><div><h2>'+esc(W.t)+'</h2>'+buildsOf(W.id).map(function(b){return '<p class="bld">+ '+esc(b.t)+'</p>'}).join('')+'<small>'+stars(W.id)+' &#9733; &middot; '+ROWS[W.r].n+' &middot; for: '+esc(hm(W.c))+'</small></div></div>'}).join('')+'</div>';
+ if(left>0){var open=tied.filter(function(k){return st.wins.indexOf(k.x.id)<0});
+  h+='<h2 class="tieh">'+(cut===0?'Nobody has voted for these yet.':'These are tied with '+cut+' star'+(cut===1?'':'s')+'.')+' Decide together and tap '+left+' more.</h2><div class="tie">'+open.map(function(k){return '<button type="button" class="stk big" data-act="win" data-id="'+k.x.id+'" style="background:'+col(k.x.a)+'">'+esc(k.x.t)+'<small>'+ROWS[k.x.r].n+' &middot; HMW '+(k.x.c+1)+'</small></button>'}).join('')+'</div>'}
+ else h+='<div class="acts"><button class="btn sec" type="button" data-act="copy">Copy all '+ideas().length+' ideas</button><button class="mini" type="button" data-act="new">Start a new wall</button><span id="w_msg" class="mut"></span></div>';
  return h+'</div>'}
 function wallClick(e){var t=e.target.closest('[data-act],#w_next');if(!t)return;
  if(t.id==='w_next'){var g=goal();if(g.have<g.need){var c=window.prompt('The goal for this round is not reached yet ('+g.have+' / '+g.need+').\nAsk your lecturer for the code to move on:');if((c||'').trim().toUpperCase()!==TEACHER)return}
@@ -2569,6 +2572,7 @@ function renderPhone(force){
  $('#p_foot').innerHTML='<span class="net">'+(online?'<i class="dot on"></i>':'<i class="dot off"></i>no connection, I keep trying')+'</span><span>'+esc(me.name)+': <b>'+myCount()+'</b> ideas</span>';
  var r=st.round;
  if(r===4&&ph.round===4&&!force){phoneVoteUpdate();return}
+ if(r===5&&ph.round===5&&!force&&ph.wsig!==st.wins.join(',')){renderPhone(true);return}
  if(r===ph.round&&!force)return;
  ph.round=r;var b=$('#p_body'),h='<div class="rtag" style="background:'+RC[r]+'">'+(r>0&&r<5?'Round '+r+': ':'')+RN[r]+'</div>';
  if(r===0){h+='<div class="card"><h2>You are in, '+esc(me.name)+'!</h2><p>Wait until your team starts round 1 on the wall. Meanwhile, read your three questions:</p>'+[0,1,2].map(function(c){return '<div class="hq"><b>'+(c+1)+'</b>'+esc(hm(c)||'...')+'</div>'}).join('')+'</div>'}
@@ -2579,8 +2583,8 @@ function renderPhone(force){
  else if(r===3){if(!ph.deal||!ph.deal.id)ph.deal=dealIdea();var x=ph.deal;
   if(!x)h+='<div class="card"><p>No ideas to build on yet.</p></div>';
   else h+='<div class="card"><p class="step">'+esc(x.a)+' wrote:</p><div class="stk big" style="background:'+col(x.a)+'">'+esc(x.t)+buildsOf(x.id).map(function(b){return '<span class="bld">+ '+esc(b.t)+'</span>'}).join('')+'<small>'+ROWS[x.r].n+' &middot; HMW '+(x.c+1)+'</small></div><button type="button" class="mini" data-act="skip">Show me another</button></div>'+inputCard(true,'Yes, and...','Make it bigger, bolder or more concrete.')}
- else if(r===4){h+='<div class="card"><h2>Give '+STARS+' stars</h2><p>Tap the ideas your team should take forward. A star cannot be taken back. <b id="p_left"></b></p></div><div id="p_votes"></div>'}
- else{var W=st.ideas[st.win];h+='<div class="card">'+(W?'<p class="step">Your team chose:</p><div class="stk big win" style="background:'+col(W.a)+'">'+esc(W.t)+'<small>'+ROWS[W.r].n+'</small></div>':'<p>Your team is choosing the winner on the wall.</p>')+'<p class="mut">You added '+myCount()+' of '+ideas().length+' ideas. Phones away, eyes on the wall.</p></div>'}
+ else if(r===4){h+='<div class="card"><h2>Give '+STARS+' stars</h2><p>Tap the ideas your team should take forward. The top three win. A star cannot be taken back. <b id="p_left"></b></p></div><div id="p_votes"></div>'}
+ else{ph.wsig=st.wins.join(',');h+='<div class="card">'+(st.wins.length?'<p class="step">Your team chose:</p>'+st.wins.map(function(id){var W=st.ideas[id];return W?'<div class="stk big win" style="background:'+col(W.a)+'">'+esc(W.t)+'<small>'+ROWS[W.r].n+'</small></div>':''}).join(''):'')+(st.wins.length<Math.min(NWIN,tops().length)?'<p>Your team is choosing on the wall.</p>':'')+'<p class="mut">You added '+myCount()+' of '+ideas().length+' ideas. Phones away, eyes on the wall.</p></div>'}
  b.innerHTML=h;if(r===4)phoneVoteUpdate();if(ph.flash){var f=$('#p_flash');if(f)f.textContent=ph.flash;ph.flash=''}}
 function inputCard(on,label,hint){return '<div class="card inp'+(on?'':' off')+'"><p class="step">'+label+'</p><textarea id="p_in" rows="2" maxlength="140" placeholder="'+hint+'"'+(on?'':' disabled')+'></textarea><div class="acts"><button type="button" class="btn" data-act="send"'+(on?'':' disabled')+'>Send to the wall</button><span id="p_flash" class="flash"></span></div></div>'}
 function phoneVoteUpdate(){var host=$('#p_votes');if(!host)return;var mine=myVotes(),left=STARS-mine.length;
