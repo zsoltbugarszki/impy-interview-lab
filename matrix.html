@@ -37,7 +37,7 @@ input:focus,textarea:focus{outline:none;border-color:#0b47b8}
 .goal{min-width:190px;font-size:13px}.gbar{height:12px;background:#e6eaf4;border-radius:8px;overflow:hidden;margin-bottom:3px}.gbar u{display:block;height:100%;background:var(--rc);transition:width .4s}
 .cols{display:grid;grid-template-columns:1fr 210px;gap:12px;align-items:start}
 .mx{display:grid;grid-template-columns:150px repeat(3,1fr);gap:6px}
-.hd.hmw{background:#0b47b8;color:#fff;border-radius:12px;padding:8px 10px;font:500 13px/1.3 'Fredoka',system-ui;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hd.hmw{background:#0b47b8;color:#fff;border-radius:12px;padding:8px 10px;font:500 13px/1.3 'Fredoka',system-ui;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .hd.hmw b{float:left;background:#fff;color:#0b47b8;border-radius:50%;width:22px;height:22px;text-align:center;margin-right:7px;font-size:14px}
 .rl{background:#e9eefb;border-radius:12px;padding:8px 9px}.rl b{display:block;font-size:14.5px}.rl small{font-size:11px;color:#5f6675;line-height:1.25;display:block}
 .cell{position:relative;background:#fff;border:1.5px solid #dbe3f3;border-radius:12px;padding:3px 6px 24px;min-height:74px}
@@ -70,6 +70,7 @@ input:focus,textarea:focus{outline:none;border-color:#0b47b8}
 .stk.vote{cursor:pointer;font-size:15px;padding:10px 10px 10px 40px;position:relative}.stk.vote .star{position:absolute;left:10px;top:7px;font-size:22px;color:#b45309}.stk.vote.on{outline:3px solid #f59e0b}.stk.vote:disabled{cursor:default}.stk.vote:disabled:not(.on){opacity:.55}
 @media(max-width:1000px){.cols{grid-template-columns:1fr}.rb{grid-template-columns:1fr}.mx{grid-template-columns:110px repeat(3,1fr)}}
 .w3{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid #f3e3c2}.w3:first-of-type{border-top:0}.w3>b{flex:0 0 38px;height:38px;border-radius:50%;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px 'Fredoka',system-ui}.w3 h2{font-size:23px;line-height:1.2;margin:2px 0}.tieh{font-size:18px;margin:12px 0 8px}
+.ptop .impy.own{width:38px;height:38px;border-radius:50%;background:#e9eefb;object-fit:cover}
 </style></head><body><div id="app"></div>
 <script>
 //---------------------------------------------------------------------
@@ -2407,13 +2408,14 @@ function lsSet(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 var me=lsGet();                      // {code,name,team,partner,hmws,sent:[events]}
 me.sent=me.sent||[];
 var st,seen,pending={},online=true,lastOk=0;
-function reset(){st={team:'',partner:'',hmws:['','',''],ideas:{},order:[],votes:{},joins:{},round:0,wins:[],since:0};seen={}}
+function reset(){st={team:'',partner:'',hmws:['','',''],ideas:{},order:[],votes:{},joins:{},round:0,wins:[],avp:{},avn:0,avatar:'',since:0};seen={}}
 reset();
 function apply(r,fromServer){ // r=[type,author,col,row,text,id,ref]
  var id=r[5];if(fromServer&&id)delete pending[id];
  if(id){if(seen[id])return;seen[id]=1}
  var t=r[0],a=String(r[1]||'').trim(),txt=String(r[4]||'').trim();
  if(t==='session'){try{var s=JSON.parse(txt);st.team=s.team||'';st.partner=s.partner||'';st.hmws=s.hmws||st.hmws}catch(e){}}
+ else if(t==='av'){st.avp[+r[2]||0]=txt;st.avn=+r[3]||0;var ok=st.avn>0;for(var i=0;i<st.avn;i++)if(!st.avp[i])ok=false;if(ok){var u='';for(var j=0;j<st.avn;j++)u+=st.avp[j];if(/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(u))st.avatar=u}}
  else if(t==='join'){if(a)st.joins[a]=1}
  else if(t==='idea'||t==='build'){if(!txt)return;st.ideas[id]={id:id,a:a,c:Math.max(0,Math.min(NC-1,+r[2]||0)),r:Math.max(0,Math.min(NR-1,+r[3]||0)),t:txt,ref:String(r[6]||''),b:t==='build'};st.order.push(id);if(a)st.joins[a]=1}
  else if(t==='vote'){st.votes[a+'|'+r[6]]=1}
@@ -2460,6 +2462,8 @@ function joinURL(){var u=location.origin+location.pathname+'?j='+me.code;if(Q.ge
 function qrSVG(text,px){var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:px||6,margin:2,scalable:true})}
 function wallSetup(){
  var g={};try{g=JSON.parse(localStorage.getItem('impy_hmw_v1'))||{}}catch(e){}
+ var av={};try{av=JSON.parse(localStorage.getItem('impy_mx_avatar'))||{}}catch(e){}
+ me.avBig=av.big||'';
  var pn={eb:'EB Impact',bz:'Bizlink',tw:'Total Wellness Initiative Singapore'}[g.partner]||'';
  var pre=(g.hm||[]).map(function(h){return (h.who&&h.goal&&h.out)?'How might we help '+h.who.trim()+' to '+h.goal.trim()+', so that '+h.out.trim()+'?':''});
  $('#app').innerHTML='<div class="setup"><div class="brand">'+impy('happy')+'<div><h1>Creative Matrix</h1><p>Your team wall. Keep this laptop in the middle of the table.</p></div></div>'+
@@ -2471,15 +2475,17 @@ function wallSetup(){
   if(!team){$('#s_msg').textContent='Give your team a name.';return}
   if(h.filter(function(x){return x.length>15}).length<3){$('#s_msg').textContent='The wall needs all three How Might We statements.';return}
   var A='ABCDEFGHJKLMNPQRSTUVWXYZ',c='';for(var i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];
-  me={code:c,name:'Wall',team:team,partner:pn,sent:[]};lsSet(me);reset();
-  send({type:'session',text:JSON.stringify({team:team,partner:pn,hmws:h})});send({type:'round',text:'0'});wallStart()})}
+  me={code:c,name:'Wall',team:team,partner:pn,sent:[],avBig:av.big||''};lsSet(me);reset();
+  send({type:'session',text:JSON.stringify({team:team,partner:pn,hmws:h})});send({type:'round',text:'0'});
+  if(av.small&&av.small.length<=11000){var n=Math.ceil(av.small.length/1400);for(var k=0;k<n;k++)send({type:'av',col:k,row:n,text:av.small.slice(k*1400,(k+1)*1400)})}
+  wallStart()})}
 function wallStart(){
  $('#app').innerHTML='<div class="wall"><header class="top"><div class="tl">'+impy('base','sm')+'<b>Creative Matrix</b><span id="w_team"></span></div><div class="tr"><span class="net" id="w_net"></span><button class="mini" id="w_qr" type="button">Join code <b id="w_code"></b></button></div></header>'+
   '<section id="w_banner"></section><section id="w_body"></section></div><div id="w_modal"></div>';
  $('#w_qr').addEventListener('click',function(){wallUI.qr=!wallUI.qr;renderWall()});
  $('#app').addEventListener('click',wallClick);
  renderWall();poll();setInterval(poll,3000)}
-function impy(k,cls){return '<img class="impy '+(cls||'')+'" src="'+window.MX_ASSET.coach[k]+'" alt="">'}
+function impy(k,cls){var own=MODE==='wall'?(me.avBig||''):(st.avatar||'');return '<img class="impy '+(cls||'')+(own?' own':'')+'" src="'+(own||window.MX_ASSET.coach[k])+'" alt="">'}
 function say(){var r=st.round,n=ideas().length,cc=cellCount(),f=filled();
  if(r===0)return members().length?'I can see '+members().length+' of you. Everyone in? Then start!':'Scan the code with your phone camera. I will wait.';
  if(r===5)return 'Three ideas out of '+n+'. That is how it works: many in, few out.';
@@ -2569,6 +2575,7 @@ function dealIdea(){var list=tops().filter(function(x){return x.a!==me.name&&(!p
 function renderPhone(force){
  if(!me.name||!$('#p_body'))return;
  $('#p_team').textContent=st.team||'';
+ if(st.avatar){var hi=$('.ptop .impy');if(hi&&hi.getAttribute('src')!==st.avatar){hi.src=st.avatar;hi.classList.add('own')}}
  $('#p_foot').innerHTML='<span class="net">'+(online?'<i class="dot on"></i>':'<i class="dot off"></i>no connection, I keep trying')+'</span><span>'+esc(me.name)+': <b>'+myCount()+'</b> ideas</span>';
  var r=st.round;
  if(r===4&&ph.round===4&&!force){phoneVoteUpdate();return}
